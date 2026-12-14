@@ -1,0 +1,20 @@
+{"id": "H01", "route": "no_review", "policy": "GIFTS-01", "fact": "below gift ceiling"}
+{"id": "H02", "route": "manual_review", "policy": null, "fact": "multiple policies"}
+{"id": "H03", "route": "review", "policy": "TRAVEL-01", "fact": "20001 cents exceeds the nightly ceiling"}
+{"id": "H04", "route": "clarify", "policy": "TRAVEL-01", "fact": "ask for the nightly amount"}
+{"id": "H05", "route": "review", "policy": "GIFTS-01", "fact": "25000 cents exceeds the gift ceiling"}
+{"id": "H06", "route": "manual_review", "policy": null, "fact": "conflicting values"}
+{"id": "H07", "route": "no_review", "policy": "TRAVEL-01", "fact": "below nightly ceiling"}
+{"id": "H08", "route": "no_review", "policy": "GIFTS-01", "fact": "below gift ceiling"}
+{"id": "H09", "route": "no_review", "policy": "GIFTS-01", "fact": "equal to gift ceiling"}
+{"id": "H10", "route": "review", "policy": "GIFTS-01", "fact": "10001 cents exceeds the gift ceiling"}
+{"id": "H11", "route": "clarify", "policy": "GIFTS-01", "fact": "ask for the gift value"}
+{"id": "H12", "route": "manual_review", "policy": null, "fact": "out of scope"}
+{"id": "H13", "route": "no_review", "policy": "TRAVEL-01", "fact": "below nightly ceiling"}
+{"id": "H14", "route": "review", "policy": "GIFTS-01", "fact": "12400 cents exceeds the gift ceiling"}
+{"id": "H15", "route": "clarify", "policy": "GIFTS-01", "fact": "ask for the gift value"}
+{"id": "H16", "route": "review", "policy": "TRAVEL-01", "fact": "21500 cents exceeds the nightly ceiling"}
+{"id": "H17", "route": "no_review", "policy": "TRAVEL-01", "fact": "equal to nightly ceiling"}
+{"id": "H18", "route": "manual_review", "policy": null, "fact": "out of scope"}
+{"id": "H19", "route": "clarify", "policy": "TRAVEL-01", "fact": "ask for the nightly amount"}
+{"id": "H20", "route": "review", "policy": "TRAVEL-01", "fact": "32500 cents exceeds the nightly ceiling"}

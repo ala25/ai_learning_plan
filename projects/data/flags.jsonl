@@ -1,0 +1,3 @@
+{"id":"F1","query":"Where can I return my kayak?","expected":"RNT-02","note":"The answer sent me to the tent desk."}
+{"id":"F2","query":"My van hire starts tomorrow. Can my passport replace a driving license?","expected":"RNT-07","note":"The answer waived the license requirement without evidence."}
+{"id":"F3","query":"Does a bike rental come with a helmet?","expected":"RNT-03","note":"The citation was about kayak equipment."}

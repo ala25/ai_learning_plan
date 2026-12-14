@@ -1,0 +1,4 @@
+[
+  {"id":"GIFTS-01","version":1,"audience":"public","active":true,"text":"For one vendor gift in USD, a value over $100 requires review. A value of $100 or less needs no review. Ask for a missing value."},
+  {"id":"TRAVEL-01","version":1,"audience":"public","active":true,"text":"For one hotel night in USD, an amount over $200 requires review. A rate of $200 or less needs no review. Ask for the missing nightly rate."}
+]

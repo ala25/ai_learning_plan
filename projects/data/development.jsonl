@@ -1,0 +1,6 @@
+{"query":"A $120 vendor gift arrived.","route":"review","policy":"GIFTS-01"}
+{"query":"A vendor offered me a $100 gift.","route":"no_review","policy":"GIFTS-01"}
+{"query":"I received a supplier gift.","route":"clarify","policy":"GIFTS-01"}
+{"query":"My hotel costs $201 a night.","route":"review","policy":"TRAVEL-01"}
+{"query":"One night in a hotel costs $189.","route":"no_review","policy":"TRAVEL-01"}
+{"query":"Is my work lunch covered?","route":"manual_review","policy":null}

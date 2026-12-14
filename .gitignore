@@ -1,0 +1,44 @@
+# Local settings and credentials
+.env
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+.secrets/
+.DS_Store
+.vscode/
+.idea/
+
+# Python and local development
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+node_modules/
+
+# Private progress, experiment outputs and local data
+ai-lab-v2-progress*.json
+/progress/*
+!/progress/learning-log.md
+runs/
+*.log
+*.sqlite*
+*.db
+*.db-*
+*.zip
+
+# Earlier local prototypes and working copies
+/index.html
+/starter/
+/v2/
+/arcade-preview.html
+/arcade.py
+/CURRICULUM-REVIEW.md

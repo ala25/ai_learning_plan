@@ -1,0 +1,12 @@
+[
+  {"id":"RNT-01","text":"Return tents before 6 pm at the main desk. After 6 pm a tent incurs a $10 late fee."},
+  {"id":"RNT-02","text":"Return kayaks at the dock by 4 pm. A late kayak costs $20."},
+  {"id":"RNT-03","text":"Helmets are included at no cost with every bike rental."},
+  {"id":"RNT-04","text":"Cancel at least 24 hours before pickup for a full refund. Later cancellations receive no refund."},
+  {"id":"RNT-05","text":"During a park closure all reservations receive a full refund regardless of cancellation time."},
+  {"id":"RNT-06","text":"A lost key costs $15 to replace. Report lost keys at the main desk."},
+  {"id":"RNT-07","text":"A driver must show a valid license to rent a van."},
+  {"id":"RNT-08","text":"Dog trailers are available for bikes. Pets are prohibited in kayaks."},
+  {"id":"RNT-09","text":"A kayak includes a life jacket and a paddle at no extra charge."},
+  {"id":"RNT-10","text":"Pick up tents at the main desk starting at 9 am."}
+]
