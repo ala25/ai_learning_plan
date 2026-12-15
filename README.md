@@ -4,6 +4,14 @@
 
 Build a bug triage tool, a receipt service, a retrieval assistant, an evaluation suite and a two-agent dispatcher. Bring them together in a private policy assistant. Learn Python as each feature calls for it.
 
+## Current progress
+
+**Day 1 · Preview paused** — The study discussion is complete. The next step is the first bug triage coding attempt in VS Code. [See the current checkpoint and evidence](progress/learning-log.md#current-checkpoint).
+
+For a coaching session, open the repository root in VS Code so the agent can read [AGENTS.md](AGENTS.md) and the shared learning log. Run project commands from `projects/`. When ready to resume, send the agent this message.
+
+> Read AGENTS.md and progress/learning-log.md. Resume the preview at the first unfinished step. I'll write the code. Give me one step and wait.
+
 ## Review the course
 
 1. Read the [six-week plan](curriculum/PLAN.md) here on GitHub.
@@ -23,12 +31,12 @@ The preview runs locally without an API key. It saves no progress when you refre
 | 29–35 | [Multi-agent system](projects/05-multi-agent/) | Two roles, a bounded controller and a mock approval queue |
 | 36–42 | [Capstone](projects/06-capstone/) | A supervised pilot with a release decision and rollback drill |
 
-When ready to start, open [projects](projects/) in VS Code and follow [the project setup](projects/START.md). The numbered folders hold starter code. The shared test runner, synthetic data and container configuration live directly in `projects/`. The guide's **Starter kit** download contains the same starting files.
+For setup instructions, see [the project guide](projects/START.md). The numbered folders hold starter code. The shared test runner, synthetic data and container configuration live directly in `projects/`. The guide's **Starter kit** download contains the same starting files.
 
 Each day has a 20-minute first win, a code check, project work and a final verification. Browser checks exercise individual functions. Use your own tests and record evidence for integrations, live API calls and deployments. Model APIs and hosting may incur charges.
 
 ## Progress and privacy
 
-The [learning log](progress/learning-log.md) is a blank template for public, sanitized milestones. Browser tracking stays on your device. It never syncs to GitHub automatically. Keep exported backups, personal notes, credentials and real customer data out of this repository. Use only synthetic examples.
+The [learning log](progress/learning-log.md) is a manually updated public summary for learners and agents. Browser tracking stays on your device. It never syncs to GitHub automatically. Keep exported backups, personal notes, credentials and real customer data out of this repository. Use only synthetic examples.
 
 The local Python runner uses MicroPython WebAssembly. See **Setup → Local interpreter and licenses** in the guide for third-party notices.
