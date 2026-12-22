@@ -1,0 +1,17 @@
+{
+  "name": "ai-learning-plan-sync-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker + D1 authoritative progress synchronization API for AI Engineering Lab V3.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply ai-learning-plan-progress --local",
+    "db:migrate:remote": "wrangler d1 migrations apply ai-learning-plan-progress --remote",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

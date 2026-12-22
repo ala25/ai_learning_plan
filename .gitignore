@@ -29,6 +29,10 @@ ai-lab-v2-progress*.json
 ai-lab-v3-progress*.json
 /progress/*
 !/progress/learning-log.md
+!/progress/sync.py
+sync-worker/.wrangler/
+sync-worker/node_modules/
+sync-worker/.dev.vars
 runs/
 *.log
 *.sqlite*

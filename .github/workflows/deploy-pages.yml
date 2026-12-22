@@ -1,0 +1,100 @@
+name: Deploy Interactive Curriculum to GitHub Pages
+
+on:
+  push:
+    branches:
+      - curriculum-v3-review
+      - main
+    paths:
+      - "curriculum/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Optional commit SHA or branch to deploy (useful for rollback)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "pages-deploy"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Validate and Publish V3 Curriculum
+    runs-on: ubuntu-latest
+    # Double guard: never rebuild on automated learning-log commits
+    if: "!contains(github.event.head_commit.message, '[skip pages]')"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify curriculum integrity
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          page = Path("curriculum/index.html").read_text(encoding="utf-8")
+          def arr(name):
+              return json.JSONDecoder().raw_decode(page.split(f"const {name}=", 1)[1])[0]
+
+          sessions = arr("sessions")
+          labs = arr("labs")
+          checks = arr("checks")
+          assert len(sessions) == 42, f"Expected 42 sessions, got {len(sessions)}"
+          assert len(labs) == 42, f"Expected 42 labs, got {len(labs)}"
+          assert len(checks) == 18, f"Expected 18 starter checks, got {len(checks)}"
+          assert sum(l["n"] for l in labs) == 209, "Expected 209 practice cases"
+          assert sum(d["m"] for d in sessions) == 5760, "Expected 96 hours (5760 min)"
+          assert Path("curriculum/PLAN.md").exists(), "Missing curriculum/PLAN.md"
+          print("Curriculum integrity verified: 42 days, 209 cases, 18 checks, 96 hours.")
+          PY
+
+      - name: Stage public-only site artifact (explicit allowlist)
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp curriculum/index.html _site/index.html
+          cp curriculum/PLAN.md _site/PLAN.md
+          # Safety check: guarantee no private progress files or credentials exist in _site
+          test "$(find _site -type f | wc -l | tr -d ' ')" = "2"
+          ! grep -E "gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AGENT_API_TOKEN" _site/index.html
+
+      - name: Publish to gh-pages branch
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git fetch origin gh-pages || true
+          if git show-ref --verify --quiet refs/remotes/origin/gh-pages; then
+            git worktree add _gh_pages origin/gh-pages
+          else
+            git worktree add --orphan -b gh-pages _gh_pages
+          fi
+
+          find _gh_pages -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp _site/index.html _gh_pages/index.html
+          cp _site/PLAN.md _gh_pages/PLAN.md
+
+          cd _gh_pages
+          git add index.html PLAN.md
+          if git diff --cached --quiet; then
+            echo "No curriculum changes to publish to gh-pages."
+            exit 0
+          fi
+          git commit -m "deploy(pages): publish V3 curriculum from ${SOURCE_SHA::7}"
+          git push origin HEAD:gh-pages
