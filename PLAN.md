@@ -1,4 +1,4 @@
-# AI Engineering Lab · Version 2
+# AI Engineering Lab · Version 3
 
 **Review copy · Six weeks · 42 builds · 96 hours including 12 hours of debugging and catch-up**
 
@@ -42,7 +42,19 @@ Open `curriculum/index.html` locally to review. Once you start building, use [pr
 
 Git tracks your files. The browser tracks your personal course progress only after you opt in. The [learning log](../progress/learning-log.md) is a separate template for sanitized milestones that you choose to publish.
 
-## What changed
+## How to build
+
+Each day contributes one observable result to the weekly demo. Use the result as part of the existing verification time. On challenge days, transfer the skill to the unfamiliar case before asking for hints. At the end of the week, demonstrate the product, explain one design choice and rebuild the core rule on a fresh input without assistance.
+
+Write the code for the skill under study yourself. AI can scaffold unrelated UI and setup. Start with the supplied offline data. Use a scoped live call where required, record usage and set a spending cap first. A replay leaves the live check pending. Keep external data out of the tracked lab.
+
+## Choosing the capstone
+
+After Day 35, choose a new product, extend a favorite or use the supplied policy assistant. Keep the Day 27 sealed cases closed. For a different product, use its interface around the same policy engine and retain the gift and travel scenarios as the independent benchmark. Map two rules, an evidence source, a reviewer, a mock action and a rollback target before starting. If the domain cannot support the benchmark, run the supplied policy track for assessment and limit the extra product work to a demo. The benchmark only supports claims about the cases it measures.
+
+Rehearse privately on localhost. Hosted staging is optional and stays marked pending until verified. No public deployment, customer communication or real transactions.
+
+## Course structure
 
 - Day 1 uses your chat subscription for a visible result. Python API work follows on Day 3. The guide never sends requests on your behalf.
 - One repository connects several small apps. Reuse the model client, tests, API and UI. Docker moves to Week 2 and the deployment drill gets its own time in Week 6.
@@ -62,14 +74,16 @@ If you miss a session, resume the same build. If you can only manage 20 minutes,
 
 | Week | Total | Core + reserve | Working result |
 |---|---:|---:|---|
-| 1 · Bug triage | 14h 30m | 12h 30m + 2h | A tested inbox with a prompt comparison and a failure path. |
-| 2 · Receipt desk | 15h 30m | 13h 30m + 2h | A containerized receipt service that survives a restart. |
-| 3 · Rental help desk | 16h 30m | 14h 30m + 2h | A searchable, versioned handbook with two access levels. |
-| 4 · Evaluation kit | 15h 30m | 13h 30m + 2h | One command reproduces the report from saved results. |
-| 5 · Order dispatch | 16h 30m | 14h 30m + 2h | An investigator and a checker with a trace of every step. |
-| 6 · Policy assistant | 17h 30m | 15h 30m + 2h | A supervised staging demo, evidence report and documented limits. |
+| 1 · IssuePilot | 14h 30m | 12h 30m + 2h | A tested inbox with a prompt comparison and a failure path. |
+| 2 · ReceiptFlow | 15h 30m | 13h 30m + 2h | A containerized receipt service that survives a restart. |
+| 3 · StayWise | 16h 30m | 14h 30m + 2h | A searchable, versioned handbook with two access levels. |
+| 4 · AnswerAudit | 15h 30m | 13h 30m + 2h | One command reproduces the report from saved results. |
+| 5 · OrderOps | 16h 30m | 14h 30m + 2h | An investigator and a checker with a trace of every step. |
+| 6 · Open capstone | 17h 30m | 15h 30m + 2h | A supervised staging demo, evidence report and documented limits. |
 
-## Week 1 · Bug triage
+## Week 1 · IssuePilot
+
+A maintainer needs to see checkout outages before cosmetic bugs. Build a terminal inbox that shows the model headline beside a priority the maintainer can reproduce. [Daily demo sequence](../projects/01-bug-triage/README.md)
 
 Start with a real headline in chat. Compare it to a Python rule, then build a reliable model client.
 
@@ -89,7 +103,9 @@ Start with a real headline in chat. Compare it to a Python rule, then build a re
 
 **Pass evidence** — Run python3 check.py 7 and your tests. Show all three routes and failure handling from a clean terminal. Save a trace of which inputs produced the decision.
 
-## Week 2 · Receipt desk
+## Week 2 · ReceiptFlow
+
+A freelancer wants to review only questionable expenses. Build a local review queue that explains each discrepancy and keeps corrections after a restart. [Daily demo sequence](../projects/02-receipt-desk/README.md)
 
 Turn your frontend experience into a working review screen. Follow a bad total through the browser, API and database.
 
@@ -109,7 +125,9 @@ Turn your frontend experience into a working review screen. Follow a bad total t
 
 **Pass evidence** — The supplied check and your new test pass. A clean terminal reproduces zero, one and multiple reasons. Save a short diff, review comment and output. Label a self-review accurately.
 
-## Week 3 · Rental help desk
+## Week 3 · StayWise
+
+A rental host needs answers guests can verify. Build a handbook assistant that cites current rules and keeps staff instructions private. [Daily demo sequence](../projects/03-rag-assistant/README.md)
 
 Answer questions from handbooks, show the exact passage and withhold unsupported answers.
 
@@ -129,7 +147,9 @@ Answer questions from handbooks, show the exact passage and withhold unsupported
 
 **Pass evidence** — Pass python3 check.py 21. After the change there are 41 current IDs and 37 visible to guests. A staff answer never leaks through the guest cache, context or returned citations. Save the changed evidence and the withheld case.
 
-## Week 4 · Evaluation kit
+## Week 4 · AnswerAudit
+
+A team changing its chatbot needs a release decision. Build a command-line audit that compares two configurations on the same questions. Use StayWise as the first client and keep scoring independent of its implementation. [Daily demo sequence](../projects/04-evaluations/README.md)
 
 Measure retrieval and answer quality separately. Turn one flagged answer into a lasting test.
 
@@ -149,7 +169,9 @@ Measure retrieval and answer quality separately. Turn one flagged answer into a 
 
 **Pass evidence** — Run python3 check.py 28. Recompute a metric by hand. Show that a system answering unknown every time scores 3/3 on required abstentions yet 0/9 on answerable cases. Save one release decision and a tradeoff.
 
-## Week 5 · Order dispatch
+## Week 5 · OrderOps
+
+A shop needs to investigate missing parcels without issuing accidental refunds. Build a traced dispatcher that proposes one action for human review. All writes stay in the mock queue. [Daily demo sequence](../projects/05-multi-agent/README.md)
 
 Write your own Python controller for two agents and test when a simple lookup works better.
 
@@ -169,7 +191,9 @@ Write your own Python controller for two agents and test when a simple lookup wo
 
 **Pass evidence** — Pass python3 check.py 35. Save supported answer counts, route correctness, trace violations, attempts, latency and cost for both modes. Show no leakage or unapproved writes and a single committed effect after retry. Choose the simpler mode if the second role brings no benefit.
 
-## Week 6 · Policy assistant
+## Week 6 · Open capstone
+
+Choose a new product or extend a favorite after Day 35. Use the private policy assistant as the reference implementation for every required check. [Daily demo sequence](../projects/06-capstone/README.md)
 
 Combine the parts for two policies, one reviewer and a private service. Test the whole system before revising it.
 
