@@ -1,8 +1,8 @@
-# AI Engineering Lab · Version 2
+# AI Engineering Lab · Version 3
 
 **Preview mode** · Six weeks · 42 builds · 96 hours
 
-Build a bug triage tool, a receipt service, a retrieval assistant, an evaluation suite and a two-agent dispatcher. Bring them together in a private policy assistant. Learn Python as each feature calls for it.
+Build five local products, then choose your capstone after Day 35. Learn Python as each feature calls for it. [Verify V2 coverage](CURRICULUM_PARITY.md).
 
 ## Current progress
 
@@ -24,12 +24,12 @@ The preview runs locally without an API key. It saves no progress when you refre
 
 | Days | Project | Working result |
 |---|---|---|
-| 1–7 | [Bug triage](projects/01-bug-triage/) | A tested inbox with model-generated summaries and deterministic priorities |
-| 8–14 | [Receipt desk](projects/02-receipt-desk/) | A FastAPI review service backed by SQLite |
-| 15–21 | [RAG assistant](projects/03-rag-assistant/) | Versioned search with citations and permissions |
-| 22–28 | [Evaluations](projects/04-evaluations/) | A reproducible report on quality, latency and cost |
-| 29–35 | [Multi-agent system](projects/05-multi-agent/) | Two roles, a bounded controller and a mock approval queue |
-| 36–42 | [Capstone](projects/06-capstone/) | A supervised pilot with a release decision and rollback drill |
+| 1–7 | [IssuePilot](projects/01-bug-triage/) | A tested inbox with model-generated summaries and deterministic priorities |
+| 8–14 | [ReceiptFlow](projects/02-receipt-desk/) | A FastAPI review service backed by SQLite |
+| 15–21 | [StayWise](projects/03-rag-assistant/) | Versioned search with citations and permissions |
+| 22–28 | [AnswerAudit](projects/04-evaluations/) | A reproducible report on quality, latency and cost |
+| 29–35 | [OrderOps](projects/05-multi-agent/) | Two roles, a bounded controller and a mock approval queue |
+| 36–42 | [Open capstone](projects/06-capstone/) | A supervised pilot with a release decision and rollback drill |
 
 For setup instructions, see [the project guide](projects/START.md). The numbered folders hold starter code. The shared test runner, synthetic data and container configuration live directly in `projects/`. The guide's **Starter kit** download contains the same starting files.
 

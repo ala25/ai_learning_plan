@@ -1,6 +1,6 @@
-# AI Engineering Lab • Version 2 starter
+# AI Engineering Lab • Version 3 starter
 
-Use this folder for the Version 2 course only. During review, the **Plan** tab in the HTML guide shows all six weeks. No setup is required to read it.
+Use this folder for the Version 3 course only. During review, the **Plan** tab in the HTML guide shows all six weeks. No setup is required to read it.
 
 ## When you begin later
 
@@ -41,3 +41,22 @@ Use the guide’s error panel with a short sanitized message. It never reads you
 ## Evidence to keep
 
 For each build, save the command, one result, one surprising failure and the smallest next action. For live runs include the case ID, role, source version, model, prompt version, sanitized outcome, elapsed time, usage and estimated cost. For replays label the original run and simulator. Never put customer data in this lab.
+
+## How to build
+
+Each day contributes one observable result to the weekly demo. Use the result as part of the existing verification time. On challenge days, transfer the skill to the unfamiliar case before asking for hints. At the end of the week, demonstrate the product, explain one design choice and rebuild the core rule on a fresh input without assistance.
+
+Write the code for the skill under study yourself. AI can scaffold unrelated UI and setup. Start with the supplied offline data. Use a scoped live call where required, record usage and set a spending cap first. A replay leaves the live check pending. Keep external data out of the tracked lab.
+
+## Choosing the capstone
+
+After Day 35, choose a new product, extend a favorite or use the supplied policy assistant. Keep the Day 27 sealed cases closed. For a different product, use its interface around the same policy engine and retain the gift and travel scenarios as the independent benchmark. Map two rules, an evidence source, a reviewer, a mock action and a rollback target before starting. If the domain cannot support the benchmark, run the supplied policy track for assessment and limit the extra product work to a demo. The benchmark only supports claims about the cases it measures.
+
+Rehearse privately on localhost. Hosted staging is optional and stays marked pending until verified. No public deployment, customer communication or real transactions.
+
+- [IssuePilot](01-bug-triage/README.md)
+- [ReceiptFlow](02-receipt-desk/README.md)
+- [StayWise](03-rag-assistant/README.md)
+- [AnswerAudit](04-evaluations/README.md)
+- [OrderOps](05-multi-agent/README.md)
+- [Open capstone](06-capstone/README.md)

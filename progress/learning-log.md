@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-**Day 1 · Bug triage · Preview paused at the VS Code handoff**
+**Day 1 · IssuePilot · Preview paused at the VS Code handoff**
 
 The study discussion is complete. The first coding attempt is pending. No learner test result, completed build or XP has been recorded. Opening the project in VS Code has not yet been confirmed.
 
