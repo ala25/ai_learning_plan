@@ -253,7 +253,24 @@ progress::-webkit-progress-bar{background:#eceaf4}progress::-webkit-progress-val
 #miniScore{font-size:13px}
 #licenses pre{font-size:12px;max-height:240px}
 #side .progress{padding-bottom:18px}
-@media(max-width:720px){.medals{grid-template-columns:repeat(3,1fr)}.training{flex-wrap:wrap;gap:13px}.scorepanel{padding:14px}.training .btn{white-space:normal}#steps button{flex-direction:column;gap:3px;font-size:12px}.labtitle,.win h2{font-size:20px}#lines,#editor{font-size:13px;padding:11px 7px}.signal.success button{display:flex;margin:8px 0 0}.editbox .row{padding:10px}.flow{grid-template-columns:1fr;gap:5px}.flow b{padding:10px}.flow span{transform:rotate(90deg);line-height:1}.win{padding:15px}.signal{padding:12px}.btn{overflow-wrap:anywhere}}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--mono);padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:white;color:#3d3f54;cursor:pointer;white-space:nowrap}
+.sync-pill:hover{border-color:var(--violet);color:var(--violet)}
+.sync-pill i{width:8px;height:8px;border-radius:50%;display:inline-block;background:#9a9eb2}
+.sync-pill.synced{background:#edf9f2;border-color:#b8e3cb;color:#1f6848}.sync-pill.synced i{background:#2ea56f}
+.sync-pill.saving{background:#eeeaff;border-color:#d4cbff;color:#4736ac}.sync-pill.saving i{background:#6d59e8}
+.sync-pill.offline{background:#f3f4f8;border-color:#d3d6e2;color:#555a70}.sync-pill.offline i{background:#8b90a6}
+.sync-pill.pending{background:#fff8e6;border-color:#ecd29c;color:#7a5410}.sync-pill.pending i{background:#d99a1e}
+.sync-pill.failed,.sync-pill.conflict{background:#fff0ef;border-color:#f0b9b4;color:#8c2620}.sync-pill.failed i,.sync-pill.conflict i{background:#d94136}
+.sync-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
+.sync-card h3{margin:4px 0 8px}
+.sync-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.sync-grid .card{margin:0}
+.sync-input{width:100%;max-width:440px;padding:9px 11px;border:1px solid #c4c8d5;border-radius:8px;font:14px var(--mono);background:#fff;color:var(--ink)}
+.sync-meta{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:13px;color:#55586e;margin:8px 0 12px}
+.conflict-box{background:#fff2f0;border:1px solid #efb5af;color:#7a1f1a;border-radius:12px;padding:15px 18px;margin:14px 0}
+.conflict-box h3{margin:0 0 6px;color:#7a1f1a}
+.sync-list{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+@media(max-width:720px){.sync-grid{grid-template-columns:1fr}.medals{grid-template-columns:repeat(3,1fr)}.training{flex-wrap:wrap;gap:13px}.scorepanel{padding:14px}.training .btn{white-space:normal}#steps button{flex-direction:column;gap:3px;font-size:12px}.labtitle,.win h2{font-size:20px}#lines,#editor{font-size:13px;padding:11px 7px}.signal.success button{display:flex;margin:8px 0 0}.editbox .row{padding:10px}.flow{grid-template-columns:1fr;gap:5px}.flow b{padding:10px}.flow span{transform:rotate(90deg);line-height:1}.win{padding:15px}.signal{padding:12px}.btn{overflow-wrap:anywhere}}
 @media(max-width:425px){.row,.flex{min-width:0}.win .codehead{flex-wrap:wrap}#steps button{font-size:11px}.training{padding:16px}#dayScore{width:100%}.codehead{padding:9px 12px;font-size:11px;overflow-wrap:anywhere}.codehead button{flex:none}.steps{padding-left:18px}}
 
 </style>
@@ -267,7 +284,7 @@ progress::-webkit-progress-bar{background:#eceaf4}progress::-webkit-progress-val
 <div class="navfoot"><button class="row" id="resume"></button></div>
 </aside>
 <div id="page">
-<header><button id="mobileMenu" aria-label="Show six-week course" aria-expanded="false"></button><nav id="nav"></nav><div class="spacer"></div><a class="btn small" id="kit">Starter kit</a></header>
+<header><button id="mobileMenu" aria-label="Show six-week course" aria-expanded="false"></button><nav id="nav"></nav><div class="spacer"></div><button id="syncStatus" class="sync-pill" hidden title="Cloud synchronization status"></button><a class="btn small" id="kit">Starter kit</a></header>
 <div id="warning" hidden>Local storage is unavailable. Export a backup from Logbook before closing this page.</div>
 <main id="main" tabindex="-1"></main>
 </div>
@@ -2250,7 +2267,11 @@ function migrate(x){
 }
 let state=blank(),tracking=false,view='road',openWeek=0,toaster,expanded=-1,labWorker=null,deadline,observer;
 try{const x=JSON.parse(localStorage.getItem(keys));if(valid(x)){state=migrate(x);tracking=true}}catch{$('#warning').hidden=false}
-function save(){if(!tracking)return;try{localStorage.setItem(keys,JSON.stringify(state))}catch{$('#warning').hidden=false}}
+function save(opts={}){
+ if(!tracking)return;
+ try{localStorage.setItem(keys,JSON.stringify(state))}catch{$('#warning').hidden=false}
+ if(!opts.skipSync&&typeof syncMarkDirty==='function')syncMarkDirty(opts);
+}
 const rec=id=>state.records[id]??=entry();
 const count=()=>sessions.filter(d=>state.records[d.id]?.pass).length;
 const first=()=>sessions.find(d=>!state.records[d.id]?.pass)?.id;
@@ -2328,8 +2349,8 @@ function scorePanel(){
 function rewardGuide(){
  return `<details><summary>XP, weekly bosses and retries</summary><div><p><b>20 XP</b> for a first result with a note, <b>40 XP</b> for passing the code tests, and <b>40 XP</b> for meeting the full build check with evidence. Each build is worth 100 XP. Every 700 XP earns a level. There is no streak to lose.</p><p>The last day of each week is the boss. Documentation and running tests are fair game. Asking for coaching marks that attempt assisted. Keep all your XP and earn independent credit on a fresh task with its own evidence. Updating code reopens its check and the final pass. Repeating a pass never duplicates points.</p><p>Browser tests check one function. VS Code checks, first wins, retries and integration evidence use your own reports. Use XP to measure progress. Assess readiness from independent work. See Logbook for all six badges.</p></div></details>`
 }
-function refresh(d){
- save();side();
+function refresh(d,opts={}){
+ save(opts);side();
  const r=rec(d.id);
  if($('#dayScore'))$('#dayScore').textContent=xp(r)+' / 100 XP';
  if($('#miniScore'))$('#miniScore').textContent=`Level ${rank()} · ${sumXP()} XP`;
@@ -2675,7 +2696,7 @@ function bindCode(d,r,l){
   const had=r.code;
   r.code=true;r.source=source;
   $('#codeState').textContent=source==='project'?'Project test credited · self-reported':'Code credited · 40 XP';
-  refresh(d);markLine(0);advice.replaceChildren();
+  refresh(d,{milestone:true,summary:`Day ${d.id} code check passed (${source})`});markLine(0);advice.replaceChildren();
   currentTip=null;hint.textContent='Hint for my code';
   feed.innerHTML=`<div class="signal success"><b>${source==='project'?'Project test recorded':l.n+'/'+l.n+' passed'} · ${had?'40 XP already recorded':'+40 XP'}</b>${source!=='browser'?'VS Code result recorded by you.':'Your function passed these local examples.'} Now verify the full build. ${stepButton(2,'Open Build')}</div>`;
   feed.scrollIntoView({block:'nearest'})
@@ -2860,7 +2881,7 @@ function bindSession(d){
  field('winNote',()=>{if(!r.winNote.trim()&&r.win){r.win=r.pass=r.retry=false;$('#firstwin').disabled=false;$('#firstwin').textContent='Record first win · 20 XP';refresh(d)}});
  if($('#firstwin'))$('#firstwin').onclick=()=>{
   if(!r.winNote?.trim()){toast('Write down the result you saw first.');$('#winNote').focus();return}
-  r.win=true;refresh(d);$('#firstwin').disabled=true;$('#firstwin').textContent='First win saved · 20 XP';toast('First win · +20 XP. Pause here or open Code.')
+  r.win=true;refresh(d,{milestone:true,summary:`Day ${id} first win`});$('#firstwin').disabled=true;$('#firstwin').textContent='First win saved · 20 XP';toast('First win · +20 XP. Pause here or open Code.')
  };
  if($('#editor'))bindCode(d,r,l);
  for(const el of document.querySelectorAll('#bridge,#worked,#hint1,#hint2')){
@@ -2893,13 +2914,13 @@ function bindSession(d){
    r.pass=true;
    if(r.help>1)r.assisted=true;
   }else{r.pass=false;r.retry=false}
-  redraw();toast(r.pass?`+40 XP · Day ${id} complete. ${d.mode==='Independent'?badgeNames[d.w]+' badge earned.':count()+' of 42 builds.'}`:'Pass reopened. Your notes are safe.')
+  redraw();save({milestone:true,summary:r.pass?`Day ${id} full build passed`:`Day ${id} pass reopened`});toast(r.pass?`+40 XP · Day ${id} complete. ${d.mode==='Independent'?badgeNames[d.w]+' badge earned.':count()+' of 42 builds.'}`:'Pass reopened. Your notes are safe.')
  };
  field('retryNote',()=>{if(r.retry){r.retry=false;$('#retry').textContent='Record independent retry';refresh(d);$('#retry').closest('.card').querySelector('h3').textContent=bossState(d.w)}});
  if($('#retry'))$('#retry').onclick=()=>{
   if(!r.pass||r.help<2)return;
   if(!r.retryNote?.trim()||r.retryNote.trim()===r.note.trim()){toast('Log a different input and its fresh result.');return}
-  r.retry=!r.retry;redraw();toast(r.retry?'Independent retry saved. The original pass is still recorded.':'Retry reopened.')
+  r.retry=!r.retry;redraw();save({milestone:true,summary:`Day ${id} independent retry updated`});toast(r.retry?'Independent retry saved. The original pass is still recorded.':'Retry reopened.')
  };
  const summary=()=>`AI Engineering Lab v3 · Day ${id} · ${d.title}\n${tracking?'Course':'Preview only. Course paused.'}\nDone — ${r.pass?'Build passed':r.code?'Code check passed':r.win?'First win':'No check recorded'}. ${r.winNote||''}\n${r.source==='project'?r.projectCheck||'':''}\n${r.note}\n${r.help?levels[r.help]:''}${r.retry?' · Independent retry — '+r.retryNote:''}\nNext — ${r.pass?(d.retest&&r.help>1&&!r.retry?d.retest:sessions[id]?.title||'Review evidence'):!r.win?d.win:!r.code?l.brief:d.a}`;
  if($('#handoff'))$('#handoff').onclick=()=>copy(summary());
@@ -2908,16 +2929,269 @@ function bindSession(d){
 
 
 const levels=['Choose a level','Independent · documentation only','Assisted · example or hint','Guided · worked through together'];
+
+// Cloud synchronization client (authenticated personal sync; preview mode never touches cloud progress)
+const syncKey='ai-engineering-lab.v3.sync';
+const syncDefaultUrl=window.AI_LAB_SYNC_URL||'https://ai-learning-plan-sync.hevymcp.workers.dev';
+const syncLabels={synced:'Synced',saving:'Saving',offline:'Offline',pending:'Pending changes',failed:'Sync failed',conflict:'Conflict detected'};
+let syncStore={apiUrl:syncDefaultUrl,token:'',learner:'',serverRevision:0,pending:false,pendingSummary:'',pendingSyncGithub:false,lastSyncedAt:'',status:'offline',lastError:'',conflict:null,remoteMeta:null};
+let syncTimer=null,syncRetryTimer=null,syncRetryCount=0,syncInFlight=false,syncApplyingRemote=false;
+try{
+ const raw=JSON.parse(localStorage.getItem(syncKey));
+ if(raw&&typeof raw==='object')syncStore={...syncStore,...raw,apiUrl:raw.apiUrl||syncDefaultUrl};
+}catch{}
+function saveSyncStore(){try{localStorage.setItem(syncKey,JSON.stringify(syncStore))}catch{}}
+function isSignedIn(){return Boolean(syncStore.apiUrl&&syncStore.token)}
+function formatSyncTime(ts){
+ if(!ts)return 'Never';
+ try{return new Date(ts).toLocaleString()}catch{return ts}
+}
+function renderSyncBadge(){
+ const el=$('#syncStatus');if(!el)return;
+ if(!isSignedIn()&&!syncStore.pending&&!syncStore.conflict){el.hidden=true;return}
+ const st=syncStore.conflict?'conflict':!navigator.onLine?'offline':syncStore.status;
+ el.hidden=false;
+ el.className='sync-pill '+st;
+ el.innerHTML=`<i></i>${esc(syncLabels[st]||'Synced')}`;
+ el.title=syncStore.lastError||`Cloud sync: ${syncLabels[st]||st}`;
+}
+function buildCanonicalPayload(){
+ const d=sessions[state.day-1]||sessions[0];
+ const r=state.records[state.day]||{};
+ const stageNames=['first_win','code','build','verify'];
+ const stage=[0,1,2,3].includes(r.stage)?r.stage:0;
+ const prev=syncStore.remoteMeta||{};
+ const nextDay=first();
+ return {
+  schema_version:1,
+  curriculum_version:'v3',
+  revision:syncStore.serverRevision,
+  status:tracking?(count()===42?'completed':'active'):'preview',
+  current:{
+   week:d.w+1,
+   day:d.id,
+   lesson_title:d.title,
+   section:stageNames[stage],
+   stage,
+   last_completed_step:r.pass?`Completed Day ${d.id} (${d.title})`:r.code?`Passed Day ${d.id} code check`:r.win?`Recorded Day ${d.id} first win`:(prev.current?.last_completed_step||''),
+   next_unfinished_step:nextDay?`Day ${nextDay}: ${sessions[nextDay-1].title}`:'All 42 builds completed'
+  },
+  records:state.records,
+  days:prev.days||{},
+  continuity:prev.continuity||{},
+  session_history:prev.session_history||[]
+ };
+}
+function applyRemoteCanonical(remote,revision,{navigate=false}={}){
+ syncApplyingRemote=true;
+ try{
+  syncStore.serverRevision=revision;
+  syncStore.remoteMeta={current:remote.current,days:remote.days,continuity:remote.continuity,session_history:remote.session_history,status:remote.status,metrics:remote.metrics};
+  syncStore.lastSyncedAt=remote.last_synced_at||new Date().toISOString();
+  syncStore.conflict=null;syncStore.lastError='';syncStore.pending=false;syncStore.pendingSummary='';syncStore.pendingSyncGithub=false;syncStore.status='synced';
+  if(remote.status&&remote.status!=='preview'){
+   const nextBrowser={v:3,day:remote.current?.day||1,records:remote.records||{}};
+   if(valid(nextBrowser)){
+    state=migrate(nextBrowser);
+    if(remote.current&&[0,1,2,3].includes(remote.current.stage)){
+     rec(state.day).stage=remote.current.stage;
+    }
+    tracking=true;
+    save({skipSync:true});
+   }
+  }
+  saveSyncStore();
+  renderSyncBadge();
+  if(navigate&&tracking){go('session',state.day)}
+  else{side();if(view==='log')go('log')}
+ }finally{syncApplyingRemote=false}
+}
+function syncMarkDirty({milestone=false,summary=''}={}){
+ if(!tracking||syncApplyingRemote||!isSignedIn())return;
+ syncStore.pending=true;
+ if(summary)syncStore.pendingSummary=summary;
+ if(milestone)syncStore.pendingSyncGithub=true;
+ syncStore.status=navigator.onLine?'pending':'offline';
+ saveSyncStore();renderSyncBadge();
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(()=>syncPush({milestone}),milestone?150:1200);
+}
+async function syncFetch(endpoint,opts={}){
+ const url=syncStore.apiUrl.replace(/\/+$/,'')+endpoint;
+ const headers={'Content-Type':'application/json',...(opts.headers||{})};
+ if(syncStore.token)headers.Authorization='Bearer '+syncStore.token;
+ return fetch(url,{...opts,headers});
+}
+async function syncPull({navigate=false,silent=false}={}){
+ if(!isSignedIn())return false;
+ if(!navigator.onLine){syncStore.status='offline';saveSyncStore();renderSyncBadge();return false}
+ if(syncStore.pending){return syncPush({milestone:syncStore.pendingSyncGithub})}
+ syncStore.status='saving';renderSyncBadge();
+ try{
+  const res=await syncFetch('/api/progress',{method:'GET'});
+  const data=await res.json().catch(()=>({}));
+  if(res.status===401||res.status===403){
+   syncStore.token='';syncStore.status='failed';syncStore.lastError='Session expired. Please sign in again.';
+   saveSyncStore();renderSyncBadge();if(!silent)toast(syncStore.lastError);return false
+  }
+  if(!res.ok||!data.ok)throw new Error(data.error||`HTTP ${res.status}`);
+  applyRemoteCanonical(data.state,data.revision,{navigate});
+  syncRetryCount=0;
+  return true;
+ }catch(err){
+  syncStore.status=navigator.onLine?'failed':'offline';
+  syncStore.lastError=String(err.message||err);
+  saveSyncStore();renderSyncBadge();
+  if(!silent)toast('Could not pull latest progress: '+syncStore.lastError);
+  return false;
+ }
+}
+async function syncPush({milestone=false,forceMerge=false}={}){
+ if(!tracking||!isSignedIn()||syncInFlight)return false;
+ if(!navigator.onLine){
+  syncStore.pending=true;syncStore.status='offline';saveSyncStore();renderSyncBadge();return false
+ }
+ syncInFlight=true;syncStore.status='saving';renderSyncBadge();
+ try{
+  const endpoint=forceMerge?'/api/progress/merge':'/api/progress';
+  const method=forceMerge?'POST':'PUT';
+  const res=await syncFetch(endpoint,{
+   method,
+   body:JSON.stringify({
+    base_revision:syncStore.serverRevision,
+    state:buildCanonicalPayload(),
+    actor:'web',
+    source:'web',
+    summary:syncStore.pendingSummary||`Web sync (Day ${state.day})`,
+    sync_github:Boolean(milestone||syncStore.pendingSyncGithub)
+   })
+  });
+  const data=await res.json().catch(()=>({}));
+  if(res.status===409){
+   syncStore.conflict={server_revision:data.server_revision,server_state:data.server_state,detected_at:new Date().toISOString()};
+   syncStore.status='conflict';
+   syncStore.lastError='Concurrent change detected from another device or agent.';
+   saveSyncStore();renderSyncBadge();
+   if(view==='log')go('log');
+   toast('Sync conflict detected. Open Logbook to merge safely.');
+   return false;
+  }
+  if(res.status===401||res.status===403){
+   syncStore.token='';syncStore.status='failed';syncStore.lastError='Sign-in expired. Local edits kept safely.';
+   saveSyncStore();renderSyncBadge();toast(syncStore.lastError);return false;
+  }
+  if(!res.ok||!data.ok)throw new Error(data.error||`HTTP ${res.status}`);
+  syncStore.serverRevision=data.revision;
+  syncStore.remoteMeta={current:data.state.current,days:data.state.days,continuity:data.state.continuity,session_history:data.state.session_history,status:data.state.status,metrics:data.state.metrics};
+  syncStore.pending=false;syncStore.pendingSummary='';syncStore.pendingSyncGithub=false;
+  syncStore.conflict=null;syncStore.lastError='';syncStore.lastSyncedAt=new Date().toISOString();
+  syncStore.status='synced';syncRetryCount=0;
+  saveSyncStore();renderSyncBadge();
+  if(data.github_sync&&!data.github_sync.ok){
+   syncStore.lastError='Cloud synced, but GitHub log update failed: '+data.github_sync.message;
+   saveSyncStore();
+  }
+  if(view==='log')go('log');
+  return true;
+ }catch(err){
+  syncStore.pending=true;
+  syncStore.status=navigator.onLine?'failed':'offline';
+  syncStore.lastError=String(err.message||err);
+  saveSyncStore();renderSyncBadge();
+  scheduleSyncRetry();
+  return false;
+ }finally{syncInFlight=false}
+}
+function scheduleSyncRetry(){
+ clearTimeout(syncRetryTimer);
+ if(!syncStore.pending||!isSignedIn())return;
+ const delays=[5000,15000,30000,60000];
+ const wait=delays[Math.min(syncRetryCount,delays.length-1)];
+ syncRetryCount++;
+ syncRetryTimer=setTimeout(()=>{if(navigator.onLine&&syncStore.pending)syncPush({milestone:syncStore.pendingSyncGithub})},wait);
+}
+async function syncCompleteOAuthTicket(){
+ const hash=location.hash||'';
+ const m=hash.match(/auth_ticket=([^&]+)/);
+ if(!m||!syncStore.apiUrl)return false;
+ const ticket=decodeURIComponent(m[1]);
+ history.replaceState(null,'',location.pathname+location.search);
+ try{
+  const res=await fetch(syncStore.apiUrl.replace(/\/+$/,'')+'/auth/exchange',{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket})
+  });
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!data.ok)throw new Error(data.error||'Sign-in exchange failed');
+  syncStore.token=data.token;syncStore.learner=data.learner_id||'ala25';syncStore.lastError='';
+  saveSyncStore();renderSyncBadge();
+  toast('Signed in as '+syncStore.learner+'. Syncing progress…');
+  await syncPull({navigate:true});
+  return true;
+ }catch(err){
+  syncStore.status='failed';syncStore.lastError=String(err.message||err);
+  saveSyncStore();renderSyncBadge();toast('Sign-in failed: '+syncStore.lastError);
+  return false;
+ }
+}
+async function syncSignOut(){
+ if(isSignedIn()){
+  try{await syncFetch('/auth/logout',{method:'POST'})}catch{}
+ }
+ syncStore.token='';syncStore.learner='';syncStore.conflict=null;syncStore.lastError='';syncStore.status='offline';
+ saveSyncStore();renderSyncBadge();if(view==='log')go('log');toast('Disconnected cloud sync (local progress kept).');
+}
+window.addEventListener('online',()=>{
+ renderSyncBadge();
+ if(isSignedIn()&&syncStore.pending){toast('Back online. Syncing pending changes…');syncPush({milestone:syncStore.pendingSyncGithub})}
+ else if(isSignedIn()){syncPull({silent:true})}
+});
+window.addEventListener('offline',()=>{syncStore.status='offline';saveSyncStore();renderSyncBadge()});
+window.AI_LAB_SYNC_API={getState:()=>state,getSync:()=>syncStore,pull:syncPull,push:syncPush,configure:(apiUrl,token)=>{syncStore.apiUrl=apiUrl;if(token!==undefined)syncStore.token=token;saveSyncStore();renderSyncBadge()}};
+
 function logbook(){
  const logged=sessions.filter(d=>{let r=state.records[d.id];return r&&(r.pass||r.win||r.note||r.help||r.draft||r.code||r.winNote||r.prediction)});
  const independent=sessions.filter(d=>d.mode==='Independent'&&bossState(d.w).startsWith('Independent')).length;
- return `<div class="guide"><div class="eyebrow">Version 3 · Local logbook</div>
+ const meta=syncStore.remoteMeta||{};
+ const curDay=meta.current?.day||first()||state.day||1;
+ const curStage=meta.current?.stage??state.records[curDay]?.stage??0;
+ const curSession=sessions[curDay-1]||sessions[0];
+ const cont=meta.continuity||{};
+ const history=(meta.session_history||[]).slice(0,8);
+ const st=syncStore.conflict?'conflict':!navigator.onLine?'offline':isSignedIn()?syncStore.status:'offline';
+ const nextAction=meta.current?.next_unfinished_step||(tracking?`Continue Day ${curDay}: ${curSession.title}`:'Enable tracking or sign in to start synced progress.');
+ return `<div class="guide"><div class="eyebrow">Version 3 · Local & cloud logbook</div>
  <h1>${tracking?count()+' of 42 builds passed':'Review mode'}</h1>${scorePanel()}${rewardGuide()}
+ <section class="sync-card" aria-label="Cloud synchronization">
+  <div class="row wrap"><div><div class="eyebrow">Cross-device & agent sync</div><h3>${isSignedIn()?'Connected as '+esc(syncStore.learner||'ala25'):'Sync not connected'}</h3></div>
+  <span class="sync-pill ${st}"><i></i>${esc(isSignedIn()?syncLabels[st]||'Synced':'Local only')}</span></div>
+  <div class="sync-meta"><span>Last synced: <b>${esc(formatSyncTime(syncStore.lastSyncedAt))}</b></span><span>Revision: <b>${syncStore.serverRevision}</b></span>${syncStore.pending?'<span><b>Pending offline changes queued</b></span>':''}</div>
+  ${syncStore.lastError?`<p class="quiet" style="color:#8c2620">${esc(syncStore.lastError)}</p>`:''}
+  ${syncStore.conflict?`<div class="conflict-box"><h3>Conflict detected (Server rev ${syncStore.conflict.server_revision} vs Local rev ${syncStore.serverRevision})</h3>
+   <p>Another device or agent saved newer progress while you had unsynced changes. Choose how to resolve without silent data loss:</p>
+   <div class="flex wrap" style="margin-top:10px"><button class="btn primary" id="resolveMerge">Merge safely (recommended)</button><button class="btn" id="resolveServer">Keep cloud version</button><button class="btn" id="resolveLocal">Push my local version</button></div></div>`:''}
+  <div class="flex wrap" style="margin-top:10px;align-items:center">
+   <input id="syncUrlInput" class="sync-input" type="url" placeholder="https://ai-learning-plan-sync.<subdomain>.workers.dev" value="${esc(syncStore.apiUrl)}">
+   ${isSignedIn()?`<button class="btn primary" id="syncNowBtn">Sync now</button><button class="btn" id="signOutBtn">Sign out</button>`:`<button class="btn primary" id="signInBtn">Sign in with GitHub</button>`}
+  </div>
+  <p class="quiet" style="margin-top:8px">Preview mode stays completely local and anonymous. Cloud sync requires GitHub sign-in as the authorized learner.</p>
+ </section>
+ <section class="sync-card" aria-label="Current learning checkpoint">
+  <div class="row wrap"><div><div class="eyebrow">Current learning checkpoint</div><h3>Week ${curSession.w+1} (${esc(weeks[curSession.w][0])}) · Day ${pad(curDay)}: ${esc(curSession.title)}</h3></div>
+  <button class="btn primary" id="resumeLearningBtn" data-resume-day="${curDay}" data-resume-stage="${curStage}">Resume learning ${icon('arrow')}</button></div>
+  <p style="margin-top:8px"><b>Next recommended action:</b> ${esc(nextAction)}</p>
+  ${meta.current?.last_completed_step?`<p class="quiet" style="margin-top:4px"><b>Last completed:</b> ${esc(meta.current.last_completed_step)}</p>`:''}
+ </section>
+ <div class="sync-grid">
+  <article class="card"><div class="eyebrow">Recent accomplishments</div><ul class="sync-list">${(cont.accomplished||[]).slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>No synced accomplishments yet.</li>'}</ul></article>
+  <article class="card"><div class="eyebrow">Concepts requiring review</div><ul class="sync-list">${(cont.review_topics||[]).slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>None flagged right now.</li>'}</ul></article>
+  <article class="card"><div class="eyebrow">Current blockers</div><ul class="sync-list">${(cont.blockers||[]).slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>No active blockers.</li>'}</ul></article>
+  <article class="card"><div class="eyebrow">Session history</div><ul class="sync-list">${history.map(h=>`<li><b>Day ${pad(h.day||1)}</b> (${esc(h.source||'agent')}): ${esc(h.summary||'Checkpoint saved')}</li>`).join('')||'<li>No synced sessions recorded yet.</li>'}</ul></article>
+ </div>
  ${tracking?`<p class="lead">${independent} of 6 weekly challenges passed independently. Helped attempts still count as completed builds. Use a fresh retry to demonstrate independence.</p>`:`<p class="lead">Preview XP is temporary. Nothing is saved to the course. Enable tracking only when you decide to begin.</p>`}
  <div class="flex wrap">
  ${tracking?`<button id="backup" class="btn primary">${icon('kit')} Export backup</button><button class="btn" data-day="${first()||42}">Resume ${icon('arrow')}</button>`:`<button id="enable" class="btn primary">Enable Version 3 tracking</button>`}
  <button class="btn" id="restore">Import V2 or V3 backup</button><input type="file" hidden id="upload" accept=".json,application/json"></div>
- <p class="quiet" style="margin-top:16px">${tracking?'Your drafts, notes and rewards stay in this browser on this device. Export before moving the file or clearing storage.':'Enabling tracking starts with a clean Day 1. Download any demo code you want to keep first.'}</p>
+ <p class="quiet" style="margin-top:16px">${tracking?'Your drafts, notes and rewards save locally for offline use and sync automatically when signed in. Export a JSON backup anytime.':'Enabling tracking starts with a clean Day 1. Download any demo code you want to keep first.'}</p>
  ${logged.reverse().map(d=>{const r=state.records[d.id];return `<article class="card"><div class="eyebrow">Day ${pad(d.id)} · ${r.pass?'Passed':r.code?'Code checked':r.win?'20-minute win':'In progress'} · ${xp(r)} XP${r.retry?' · Independent retry':''}</div><h3>${d.title}</h3>
  <p class="quiet">${r.help?levels[r.help]:'Help level pending'}</p><p class="noteLine">${esc([r.winNote,r.note,r.retryNote].filter(Boolean).join('\n')||'No note yet.')}</p><p class="quiet">${r.source==='project'?'Self-reported · '+esc(r.projectCheck||'Project test'):r.source==='local'?'VS Code · self-reported':r.source==='browser'?'Browser tests':''}</p><button class="btn small" data-day="${d.id}">Open session ${icon('arrow')}</button></article>`}).join('')}</div>`;
 }
@@ -2926,13 +3200,25 @@ function backup(){
 }
 async function restore(e){
  const file=e.target.files[0];if(!file)return;
- try{const x=JSON.parse(await file.text());if(x?.v===2)x.v=3;if(!valid(x))throw Error();
- if(confirm('Enable tracking and replace Version 3 progress in this browser with this backup?')){state=migrate(x);tracking=true;save();go('log');toast('Progress restored')}}
+ try{
+  const raw=JSON.parse(await file.text());
+  const copyObj=JSON.parse(JSON.stringify(raw));
+  if(copyObj?.v===2)copyObj.v=3;
+  if(!valid(copyObj))throw Error();
+  if(confirm('Enable tracking and merge/restore Version 3 progress in this browser with this backup?')){
+   if(isSignedIn()&&navigator.onLine){
+    const res=await syncFetch('/api/progress/migrate',{method:'POST',body:JSON.stringify({backup:raw,sync_github:true})});
+    const data=await res.json().catch(()=>({}));
+    if(res.ok&&data.ok){applyRemoteCanonical(data.state,data.revision);toast('Backup migrated & synced without duplicating XP.');return}
+   }
+   state=migrate(copyObj);tracking=true;save({milestone:true,summary:'Restored browser backup'});go('log');toast('Progress restored')
+  }
+ }
  catch{toast('Use a V2 or V3 backup. Current notes were kept.')}finally{e.target.value=''}
 }
 function go(where,id=state.day){
  stopLab();view=where;state.day=id;const d=sessions[id-1];openWeek=d.w;
- menu(false);side();save();
+ menu(false);side();save();renderSyncBadge();
  const target=$('#main');
  target.innerHTML={session:()=>lesson(d),road:roadmap,setup,log:logbook}[view]();
  document.title=(view==='session'?'Day '+id+' · '+d.title:({road:'Plan',setup:'Setup',log:'Logbook'})[view])+' | AI Engineering Lab v3';
@@ -2941,8 +3227,32 @@ function go(where,id=state.day){
   bindSession(d);
  }else if(view==='log'){
   if(tracking)$('#backup').onclick=backup;
-  else $('#enable').onclick=()=>{if(confirm('Clear temporary demo work and begin tracking from Day 1?')){state=blank();tracking=true;go('session',1)}};
+  else $('#enable').onclick=()=>{if(confirm('Clear temporary demo work and begin tracking from Day 1?')){state=blank();tracking=true;save({milestone:true,summary:'Started V3 course'});go('session',1)}};
   $('#restore').onclick=()=>$('#upload').click();$('#upload').onchange=restore;
+  if($('#resumeLearningBtn'))$('#resumeLearningBtn').onclick=()=>{
+   const btn=$('#resumeLearningBtn');
+   gotoStep(sessions[Number(btn.dataset.resumeDay)-1]||sessions[0],Number(btn.dataset.resumeStage)||0);
+  };
+  if($('#syncUrlInput'))$('#syncUrlInput').onchange=e=>{syncStore.apiUrl=e.target.value.trim().replace(/\/+$/,'');saveSyncStore()};
+  if($('#signInBtn'))$('#signInBtn').onclick=()=>{
+   const url=($('#syncUrlInput')?.value||syncStore.apiUrl).trim().replace(/\/+$/,'');
+   if(!url){toast('Enter your Cloudflare Worker sync URL first.');$('#syncUrlInput')?.focus();return}
+   syncStore.apiUrl=url;saveSyncStore();
+   const returnTo=location.origin+location.pathname+location.search;
+   location.href=`${url}/auth/github/start?return_to=${encodeURIComponent(returnTo)}`;
+  };
+  if($('#signOutBtn'))$('#signOutBtn').onclick=syncSignOut;
+  if($('#syncNowBtn'))$('#syncNowBtn').onclick=async()=>{
+   const ok=syncStore.pending?await syncPush({milestone:true}):await syncPull();
+   if(ok)toast('Progress synchronized.');
+  };
+  if($('#resolveMerge'))$('#resolveMerge').onclick=async()=>{const ok=await syncPush({milestone:true,forceMerge:true});if(ok)toast('Merged safely without data loss.')};
+  if($('#resolveServer'))$('#resolveServer').onclick=()=>{
+   if(syncStore.conflict?.server_state){applyRemoteCanonical(syncStore.conflict.server_state,syncStore.conflict.server_revision);toast('Restored cloud version.')}
+  };
+  if($('#resolveLocal'))$('#resolveLocal').onclick=async()=>{
+   if(syncStore.conflict){syncStore.serverRevision=syncStore.conflict.server_revision;syncStore.conflict=null;saveSyncStore();const ok=await syncPush({milestone:true});if(ok)toast('Pushed local version.')}
+  };
  }else if(view==='road'){
   if($('#demo'))$('#demo').onclick=()=>{
    const r=rec(1);
@@ -3228,6 +3538,7 @@ flag will run closure compiler from third_party/).
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('button');if(!el)return;
+ if(el.id==='syncStatus'){go('log');return}
  const p=el.dataset;
  if(p.view){if(p.view==='road')expanded=-1;go(p.view)}
  if(p.day)go('session',+p.day);
@@ -3237,6 +3548,11 @@ document.addEventListener('click',e=>{
  if(p.copy!==undefined)copy(el.closest('.codebox').querySelector('pre').textContent);
 });
 go(tracking?'session':'road');
+renderSyncBadge();
+(async()=>{
+ const handled=await syncCompleteOAuthTicket();
+ if(!handled&&isSignedIn())await syncPull({navigate:false,silent:true});
+})();
 </script>
 </body>
 </html>

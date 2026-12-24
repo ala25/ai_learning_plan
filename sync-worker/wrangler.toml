@@ -1,0 +1,25 @@
+name = "ai-learning-plan-sync"
+main = "src/index.mjs"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_GITHUB_LOGIN = "ala25"
+GITHUB_OWNER = "ala25"
+GITHUB_REPO = "ai_learning_plan"
+GITHUB_BRANCH = "course-work"
+GITHUB_LOG_PATH = "progress/learning-log.md"
+ALLOWED_ORIGINS = "https://ala25.github.io,http://localhost:8000,http://127.0.0.1:8000"
+
+# Bind your Cloudflare D1 database after running:
+#   npx wrangler d1 create ai-learning-plan-progress
+# Then replace database_id below with the ID returned by Wrangler.
+[[d1_databases]]
+binding = "PROGRESS_DB"
+database_name = "ai-learning-plan-progress"
+database_id = "695949f1-6179-4466-a05c-3578e6215df4"
+
+# Configure secrets with Wrangler (never commit values):
+#   npx wrangler secret put GITHUB_CLIENT_ID
+#   npx wrangler secret put GITHUB_CLIENT_SECRET
+#   npx wrangler secret put AGENT_API_TOKEN
+#   npx wrangler secret put GITHUB_BOT_TOKEN
