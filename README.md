@@ -1,12 +1,12 @@
 # AI Engineering Lab · Version 3
 
-**Course active · Day 2** · Six weeks · 42 builds · 96 hours
+**Course active · Day 4 (paused)** · Six weeks · 42 builds · 96 hours
 
 Build five local products, then choose your capstone after Day 35. Learn Python as each feature calls for it. [Verify V2 coverage](CURRICULUM_PARITY.md).
 
 ## Current progress
 
-**Day 2 · IssuePilot · Active** — Day 1 preview is complete (`is_blocker` passed `5/5` starter checks locally in Antigravity), and the course has officially started. The next step is `load_reports(path)` in `projects/01-bug-triage/triage.py`. [See the current checkpoint and evidence](progress/learning-log.md#current-checkpoint).
+**Day 4 · IssuePilot · Paused** — Day 2 (`load_reports`, `.venv`, commit `ffbd73f`) and Day 3 (`projects/provider.py` offline fallback, truncation handling, and 3 live OpenAI `gpt-4o-mini` calls on B1/B5) are verified on branch `course-work`. Next step: Day 4 (`models.py` and typed prompt experiment). [See the current checkpoint and evidence](progress/learning-log.md#current-checkpoint).
 
 For a coaching session, open the repository root in Antigravity (or VS Code) so the agent can read [AGENTS.md](AGENTS.md) and the shared learning log. Run project commands from `projects/`. When ready to resume, send the agent this message.
 
