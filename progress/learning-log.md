@@ -2,23 +2,34 @@
 
 ## Current checkpoint
 
-**Day 1 · IssuePilot · Preview paused at the VS Code handoff**
+**Day 2 · IssuePilot · Course started (Day 1 preview complete)**
 
-The study discussion is complete. The first coding attempt is pending. No learner test result, completed build or XP has been recorded. Opening the project in VS Code has not yet been confirmed.
+The learner completed the Day 1 preview in Antigravity and officially started the course. No tracked course build or XP has been recorded in this log yet (Day 1 preview work is kept separate below). Browser tracking in `curriculum/index.html` is separate and must be enabled in Logbook if desired.
 
-### Discussion so far
+### Completed preview (Day 1 · IssuePilot)
 
-- A plausible refund window can be wrong when the model has no evidence of the company's policy.
-- Retrieve a few relevant passages and include them with the question. Semantic similarity can find related wording.
-- The learner proposed saving work during indexing and comparing content hashes to decide when to re-embed. Reuse also depends on keeping the embedding configuration the same. Relevance still depends on the current query.
+- **Discussion:** Refund window grounding, RAG retrieval with semantic similarity, content-hash reuse during indexing (subject to identical embedding config and query-dependent relevance).
+- **Code demonstrated:** Implemented `is_blocker(report)` in [triage.py](../projects/01-bug-triage/triage.py) checking `area == "checkout"` and `impact == "blocked"` while ignoring `text`.
+- **Checks run by agent (from `projects/`):**
+  - `python3 -B check.py 1` -> `5/5 passed`.
+  - `python3 -B 01-bug-triage/triage.py` on a fresh report with non-matching `area` -> `False` (matched learner prediction).
+  - `python3 -B 01-bug-triage/triage.py` on B1 with sample headline `"Customer unable to pay in Safari"` -> printed headline and `True` (local simulation, no live API call).
+- **Concept check:** Learner identified `"text"` as untrusted user input suited for model summarization; reinforced deterministic Python routing for reproducibility and prompt-injection resistance (B5).
+- **Help used:** Guided hints on removing `NotImplementedError`, dict bracket lookup (`item["area"]`), `and` vs `&`, and using a dict literal for B1 rather than Day 2 JSON file loading.
+- **Environment note:** Learner switched from VS Code to **Antigravity** (repository root open; run project commands from `projects/`).
+
+### Unverified / open
+
+- Day 2 environment check (`projects/START.md` recommends Python 3.11 or 3.12 and `python3 -m venv .venv` + `source ./activate.sh` from `projects/`; Day 1 check ran on macOS system Python 3.9).
+- Day 2 coding and verification: `load_reports(path)` in [triage.py](../projects/01-bug-triage/triage.py) and damaged-line error handling.
 
 ### Where to resume
 
-When the learner asks to continue, follow [the coaching guide](../AGENTS.md). Skip the completed theory and start with the first unfinished coding step. If an attempt already exists, review it first.
+When the learner continues, follow [the coaching guide](../AGENTS.md). Start at Day 2 of Week 1 (IssuePilot), one short task at a time:
 
-1. **First attempt** — Open [triage.py](../projects/01-bug-triage/triage.py) at `is_blocker(report)`. Use B1 from [the sample reports](../projects/data/bugs.jsonl). Explain why the application applies a consistent priority rule while the model suggests a headline. A blocker requires both `area` equal to `"checkout"` and `impact` equal to `"blocked"`. Ignore the report text. Ask the learner to replace only that function's placeholder with their own boolean rule. **Wait for the saved attempt.**
-2. **Check** — After that attempt, run `python3 -B check.py 1` from `projects/`. Use the first mismatch to guide one hint at a time. If needed, walk through the library example in [warmup.py](../projects/01-bug-triage/warmup.py). The starter check prompted for an implementation. All five cases remain open.
-3. **Verify** — After the checks pass, try a fresh report with misleading free text. In a separate step, display the computed priority beside the sample chat headline “Customer unable to pay in Safari”. No live API call is required for this preview.
+1. **First win / implementation** — Open [triage.py](../projects/01-bug-triage/triage.py) at `load_reports(path)` and inspect [bugs.jsonl](../projects/data/bugs.jsonl) (note the intentional blank line on line 3). Build `load_reports(path)` to read the file, skip blank lines, parse each JSON line into a dict, and return the list of five dicts. Wait for the saved attempt, then run `python3 -B check.py 2` from `projects/`.
+2. **Damaged-file error handling** — Point the maintainer to the exact line number that failed when loading a damaged copy of the JSONL file.
+3. **Verify & setup** — Confirm Python 3.11/3.12 `.venv` setup before Day 3 API work, and record the verified Day 2 build in the table below.
 
 ## Verified builds
 

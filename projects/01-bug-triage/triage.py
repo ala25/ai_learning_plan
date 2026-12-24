@@ -3,7 +3,12 @@
 
 def is_blocker(report):
     """Day 1. Return a boolean for a structured bug report."""
-    raise NotImplementedError("Replace this line with your first attempt.")
+    for item in [report]:
+        if item["area"] == "checkout" and item["impact"] == "blocked":
+            return True
+        else:
+            return False
+    
 
 
 def load_reports(path):
@@ -14,3 +19,10 @@ def load_reports(path):
 def has_evidence(text, quote):
     """Day 5. Check a proposed verbatim excerpt against the original report."""
     raise NotImplementedError
+
+if __name__ == "__main__":
+    report = {"id":"B1","area":"checkout","impact":"blocked","text":"Pay button stays gray after entering a valid address in Safari. I cannot pay."}
+    headline = "Customer unable to pay in Safari"
+    priority = is_blocker(report)
+    print(headline)
+    print(priority)

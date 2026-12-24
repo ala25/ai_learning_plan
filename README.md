@@ -1,16 +1,16 @@
 # AI Engineering Lab · Version 3
 
-**Preview mode** · Six weeks · 42 builds · 96 hours
+**Course active · Day 2** · Six weeks · 42 builds · 96 hours
 
 Build five local products, then choose your capstone after Day 35. Learn Python as each feature calls for it. [Verify V2 coverage](CURRICULUM_PARITY.md).
 
 ## Current progress
 
-**Day 1 · Preview paused** — The study discussion is complete. The next step is the first bug triage coding attempt in VS Code. [See the current checkpoint and evidence](progress/learning-log.md#current-checkpoint).
+**Day 2 · IssuePilot · Active** — Day 1 preview is complete (`is_blocker` passed `5/5` starter checks locally in Antigravity), and the course has officially started. The next step is `load_reports(path)` in `projects/01-bug-triage/triage.py`. [See the current checkpoint and evidence](progress/learning-log.md#current-checkpoint).
 
-For a coaching session, open the repository root in VS Code so the agent can read [AGENTS.md](AGENTS.md) and the shared learning log. Run project commands from `projects/`. When ready to resume, send the agent this message.
+For a coaching session, open the repository root in Antigravity (or VS Code) so the agent can read [AGENTS.md](AGENTS.md) and the shared learning log. Run project commands from `projects/`. When ready to resume, send the agent this message.
 
-> Read AGENTS.md and progress/learning-log.md. Resume the preview at the first unfinished step. I'll write the code. Give me one step and wait.
+> Read AGENTS.md and progress/learning-log.md. Resume at the first unfinished step. I'll write the code. Give me one step and wait.
 
 ## Review the course
 
