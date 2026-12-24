@@ -2932,7 +2932,7 @@ const levels=['Choose a level','Independent · documentation only','Assisted · 
 
 // Cloud synchronization client (authenticated personal sync; preview mode never touches cloud progress)
 const syncKey='ai-engineering-lab.v3.sync';
-const syncDefaultUrl=window.AI_LAB_SYNC_URL||'';
+const syncDefaultUrl=window.AI_LAB_SYNC_URL||'https://ai-learning-plan-sync.hevymcp.workers.dev';
 const syncLabels={synced:'Synced',saving:'Saving',offline:'Offline',pending:'Pending changes',failed:'Sync failed',conflict:'Conflict detected'};
 let syncStore={apiUrl:syncDefaultUrl,token:'',learner:'',serverRevision:0,pending:false,pendingSummary:'',pendingSyncGithub:false,lastSyncedAt:'',status:'offline',lastError:'',conflict:null,remoteMeta:null};
 let syncTimer=null,syncRetryTimer=null,syncRetryCount=0,syncInFlight=false,syncApplyingRemote=false;

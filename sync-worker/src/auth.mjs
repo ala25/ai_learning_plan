@@ -104,7 +104,7 @@ export async function authenticateRequest(request, env) {
   const allowedLogin = (env.ALLOWED_GITHUB_LOGIN || "ala25").toLowerCase();
 
   // 1. Agent / CLI bearer token (stored only as Worker secret AGENT_API_TOKEN)
-  if (env.AGENT_API_TOKEN && timingSafeEqualStr(token, env.AGENT_API_TOKEN)) {
+  if (env.AGENT_API_TOKEN && timingSafeEqualStr(token, String(env.AGENT_API_TOKEN).trim())) {
     return {
       ok: true,
       learner_id: allowedLogin,

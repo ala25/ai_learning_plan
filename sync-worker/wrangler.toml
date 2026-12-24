@@ -6,7 +6,7 @@ compatibility_date = "2026-01-01"
 ALLOWED_GITHUB_LOGIN = "ala25"
 GITHUB_OWNER = "ala25"
 GITHUB_REPO = "ai_learning_plan"
-GITHUB_BRANCH = "curriculum-v3-review"
+GITHUB_BRANCH = "course-work"
 GITHUB_LOG_PATH = "progress/learning-log.md"
 ALLOWED_ORIGINS = "https://ala25.github.io,http://localhost:8000,http://127.0.0.1:8000"
 
@@ -16,7 +16,7 @@ ALLOWED_ORIGINS = "https://ala25.github.io,http://localhost:8000,http://127.0.0.
 [[d1_databases]]
 binding = "PROGRESS_DB"
 database_name = "ai-learning-plan-progress"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "695949f1-6179-4466-a05c-3578e6215df4"
 
 # Configure secrets with Wrangler (never commit values):
 #   npx wrangler secret put GITHUB_CLIENT_ID
